@@ -90,8 +90,13 @@ async def gateway_auth_middleware(request: Request, call_next):
     if request.method == "OPTIONS":
         return await call_next(request)
 
-    # 程序调用只接受请求头，不让主密钥进入 URL、浏览器历史或前端脚本。
+       # 程序调用优先使用 X-Gateway-Key；OpenAI 兼容客户端通常只支持 Bearer。
     provided_key = request.headers.get("X-Gateway-Key", "")
+    if not provided_key and path.startswith("/v1/"):
+        scheme, separator, token = request.headers.get("Authorization", "").partition(" ")
+        if separator and scheme.lower() == "bearer":
+            provided_key = token.strip()
+
     if shared.GATEWAY_SECRET and secrets.compare_digest(provided_key, shared.GATEWAY_SECRET):
         return await call_next(request)
 
