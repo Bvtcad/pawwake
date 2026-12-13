@@ -19,6 +19,7 @@ import os
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 import auth
@@ -173,6 +174,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Pawwake", version="4.3.2", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/mcp", mcp_http_app, name="mcp")
 
